@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>幸運抽獎轉盤</title>
+  <style>
+    body {
+      background-color: #f0f0f0;
+      font-family: "微軟正黑體", Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #wheelCanvas {
+      border: 5px solid #333;
+      border-radius: 50%;
+      background-color: #fff;
+      margin: 20px auto;
+      display: block;
+    }
+    #drawButton {
+      font-size: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    #result {
+      font-size: 24px;
+      margin-top: 20px;
+      color: #d33;
+    }
+  </style>
+</head>
+<body>
+    <h1>幸運抽獎轉盤</h1>
+    <canvas id="wheelCanvas" width="500" height="500"></canvas>
+    <br>
+    <button id="drawButton">開始抽獎</button>
+    <p id="result"></p>
+
+    <script>
+        const canvas = document.getElementById("wheelCanvas");
+        const ctx = canvas.getContext("2d");
+        // 設定抽獎選項
+        const candidates = [
+            "朔風丶", "和七", "白凌芺", "靜默羽中", "史密斯先生", "血浪", "咪醬丷", "鹿燐", "戰火連天", "墨染風采", "龍吟狂少", "默默人騎著肥馬", "炎翼", "謝蘅", "渡清歡", "青羽", "霜妤", "小默子", "顧晴璃", "雨辭", "洛普", "溶溶", "雪舟", "艾里奧 斯的法槌", "李棟旭", "葉芋芋", "燼白丶", "米爾科比", "葉雲野鹿", "雲冉", "葉雲霄", "雲瑤洛夢", "顏澄曦",
+
+            "朔風丶", "白凌芺", "靜默羽中", "血浪", "鹿燐", "戰火連天", "墨染風采", "龍吟狂少", "念引靈", "炎翼", "太玄天尊", " 史密斯先生", "葉雲塵", "雲冉", "米爾科比", "葉芋芋", "顧晴璃", "雨辭", "雪舟", "霜妤", "洛普", "溶溶", "葉雲霄", "艾里奧斯的法槌", "李棟旭", "燼白丶", "顏澄曦",
+
+            "朔風丶", "白凌芺", "靜默羽中", "史密斯先生", "血浪", "鹿燐", "戰火連天", "墨染風采", "龍吟狂少", "念引靈", "炎翼", "謝蘅", "霜妤", "太玄天尊", "米爾科比", "燼白丶", "雨辭", "洛普", "溶溶", "雪舟", "葉雲霄", "艾里奧斯的法槌", "顧晴璃", "李棟旭", "葉芋芋", "葉雲野鹿", "雲冉", "雲瑤洛夢", "顏澄曦",
+
+            "默默人騎著肥馬", "十字架拜觀音", "李棟旭", "朔風丶", "炎翼", "謝蘅", "青羽", "艾里奧斯的法槌", "霜妤", "葉雲野鹿", "白凌芺", "太玄天尊", "米爾科比", "葉芋芋", "顧晴璃", "雨辭", "史密斯先生", "鹿燐", "洛普", "燼白丶", "溶溶", "雪舟", " 血浪", "牙美蝶伊庫伊庫", "戰火連天", "墨染風采", "雲瑤洛夢", "顏澄曦",
+
+            "朔風丶", "白凌芺", "靜默羽中", "血浪", "冬季的羊丷", "唐蓮", "墨染風采", "龍吟狂少", "默默人騎著肥馬", "炎翼", "謝 蘅", "渡清歡", "凝離", "霜妤", "太玄天尊", "葉流西", "葉芋芋", "燼白丶", "雨辭", "溶溶", "葉雲霄", "洛普", "戰火連天", "小默子", "李棟旭", "鹿燐", "青羽", "雪舟", "葉雲野鹿", "雲瑤洛夢", "顏澄曦",
+
+            "朔風丶", "白凌芺", "靜默羽中", "血浪", "冬季的羊丷", "鹿燐", "後宮", "戰火連天", "墨染風采", "龍吟狂少", "默默人騎 著肥馬", "謝蘅", "渡清歡", "凝離", "青羽", "霜妤", "太玄天尊", "葉流西", "米爾科比", "小默子", "燼白丶", "雨辭", "洛普", "炎翼", "葉芋芋", "李棟旭", "唐蓮", "雪舟", "溶溶", "葉雲野鹿", "葉雲霄", "雲瑤洛夢", "顏澄曦",
+
+            "默默人騎著肥馬", "念引靈", "朔風丶", "炎翼", "渡清歡", "凝離", "青羽", "霜妤", "白凌芺", "太玄天尊", "葉芋芋", "顧 晴璃", "雨辭", "史密斯先生", "葉雲野鹿", "洛普", "高雄柯震東", "溶溶", "雪舟", "血浪", "冬季的羊丷", "墨染風采", "鹿燐", "李棟旭", "戰火連天", "雲冉", "燼白丶", "雲瑤洛夢", "龍吟狂少", "顏澄曦",
+
+            "默默人", "星凝丶", "朔風丶", "炎翼", "太玄天尊", "溶溶", "雪舟", "血浪", "雲冉", "青羽", "霜妤", "顧晴璃", "冬季的 羊丷", "渡清歡", "鹿燐", "洛普", "白凌芺", "高雄柯震東", "靜默羽中", "葉雲野鹿", "戰火連天", "墨染風采", "米爾科比", "龍吟狂少", "顏澄曦", "雨辭", "燼白丶",
+
+            "默默人", "星凝丶", "朔風丶", "炎翼", "凝離", "靜默羽中", "青羽", "霜妤", "燼白丶", "史密斯先生", "渡清歡", "雪舟", "龍吟狂少", "白凌芺", "太玄天尊", "高雄柯震東", "米爾科比", "雨辭", "洛普", "溶溶", "血浪", "雲冉", "冬季的羊丷", "鹿燐", "顧晴璃", "戰火連天", "墨染風采", "葉雲野鹿", "雲瑤洛夢", "顏澄曦",
+
+            "默默人", "念引靈", "星凝丶", "朔風丶", "炎翼", "葉芋芋", "墨染風采", "霜妤", "閻羅大帝", "海風", "米爾科比", "燼白 丶", "戰火連天", "靜默羽中", "李棟旭", "洛普", "青羽", "溶溶", "雪舟", "顏澄曦", "冬季的羊丷", "鹿云", "雨辭", "雲冉", "葉雲野鹿", "白凌芺", "雲瑤洛夢", "龍吟狂少",
+
+            "念引靈", "朔風丶", "炎翼", "謝蘅", "白凌芺", "閻羅大帝", "雲瑤洛夢", "李棟旭", "米爾科比", "葉芋芋", "顧晴璃", "雨 辭", "史密斯先生", "默默人", "洛普", "溶溶", "雪舟", "血浪", "鹿云", "霜妤", "墨染風采", "微糖少冰丶", "燼白丶", "戰火連天", "雲冉", "靜默羽中",
+
+            "默默人", "念引靈", "星凝丶", "朔風丶", "謝蘅", "霜妤", "白凌芺", "閻羅大帝", "米爾科比", "葉芋芋", "顧晴璃", "雨辭", "史密斯先生", "洛普", "炎翼", "溶溶", "雪舟", "血浪", "雲冉", "靜默羽中", "微糖少冰丶", "李棟旭", "燼白丶", "戰火連天", "墨染風采", "雲瑤洛夢",
+
+            "默默人", "星凝丶", "朔風丶", "炎翼", "謝蘅", "青羽", "霜妤", "白凌芺", "靜默羽中", "貓裡偷閒", "米爾科比", "小默子", "顧晴璃", "雨辭", "洛普", "雪舟", "血浪", "李棟旭", "微糖少冰丶", "鹿云", "墨染風采", "葉雲野鹿", "燼白丶", "戰火連天", "雲冉", "葉芋芋", "和七", "龍吟狂少", "高雄林宥嘉"
+        ];
+        // ====== 1) 統計權重（同名出現次數）→ 合併成「一個扇形」 ======
+        const weightMap = new Map();
+        for (const name of candidates) weightMap.set(name, (weightMap.get(name) || 0) + 1);
+
+        const segments = Array.from(weightMap.entries()).map(([name, weight]) => ({ name, weight }));
+        const totalWeight = segments.reduce((s, x) => s + x.weight, 0);
+
+        // 為每個人算角度區塊、起訖角度（在「未旋轉」座標下）
+        let acc = 0;
+        for (const seg of segments) {
+            seg.start = acc;
+            seg.angle = (seg.weight / totalWeight) * Math.PI * 2;
+            seg.end = seg.start + seg.angle;
+            acc = seg.end;
+        }
+
+        // 顏色（沿用你原本風格）
+        const colors = ["#FF5733", "#33FF57", "#3357FF", "#F333FF", "#FF33A6", "#33FFF5"];
+
+        let currentAngle = 0;   // 目前轉盤旋轉角
+        let spinning = false;
+
+        // ====== 2) 畫轉盤（每個人一塊、大小依權重） ======
+        function drawWheel() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = Math.min(cx, cy) - 12;
+
+            // 盤面
+            for (let i = 0; i < segments.length; i++) {
+                const seg = segments[i];
+                const start = currentAngle + seg.start;
+                const end = currentAngle + seg.end;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = "#222";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // 文字：放在扇形中間方向
+                const mid = (start + end) / 2;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(mid);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 16px Arial";
+                ctx.fillText(seg.name, radius - 14, 6);
+                ctx.restore();
+            }
+
+            // 中心圓（更像活動抽獎）
+            ctx.beginPath();
+            ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            ctx.strokeStyle = "#222";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 指針（三角形，指向正上方）
+            drawPointer();
+        }
+        function drawPointer() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = Math.min(cx, cy) - 12;
+
+            // 上方外圈位置
+            const topY = cy - radius;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.fillStyle = "#111";
+
+            // 尖端朝下（指向轉盤）
+            ctx.moveTo(cx, topY + 10);    // 尖端（朝下）
+            ctx.lineTo(cx - 14, topY - 8);
+            ctx.lineTo(cx + 14, topY - 8);
+
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ====== 3) 真・加權抽選（數學嚴格） ======
+        function pickWinnerSegment() {
+            let r = Math.random() * totalWeight;
+            for (const seg of segments) {
+                if (r < seg.weight) return seg;
+                r -= seg.weight;
+            }
+            return segments[segments.length - 1];
+        }
+
+        // 把角度正規化到 [0, 2π)
+        function norm2pi(a) {
+            const twoPi = Math.PI * 2;
+            a = a % twoPi;
+            return a < 0 ? a + twoPi : a;
+        }
+
+        // easeOutCubic：順滑減速
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        // ====== 4) 旋轉：先抽結果，再算終點角度，最後「精準停在中獎扇形」 ======
+        function spinToWinner() {
+            if (spinning) return;
+            spinning = true;
+
+            // 先抽中獎者（嚴格加權）
+            const winner = pickWinnerSegment();
+
+            // 在該扇形內選一個落點（避免永遠停在正中央看起來太假）
+            const targetInSeg = winner.start + Math.random() * winner.angle;
+
+            // 指針在正上方：畫布角度為 -90° (= -π/2)
+            const pointerAngle = -Math.PI / 2;
+
+            // 目標：讓（currentAngle + targetInSeg）對齊 pointerAngle
+            const desiredCurrentMod = norm2pi(pointerAngle - targetInSeg);
+
+            // 目前角度模 2π
+            const currentMod = norm2pi(currentAngle);
+
+            // 需要再轉多少（0~2π）
+            const delta = norm2pi(desiredCurrentMod - currentMod);
+
+            // 額外多轉幾圈讓動畫像真的
+            const extraSpins = 6 + Math.floor(Math.random() * 5); // 6~10圈
+            const finalAngle = currentAngle + extraSpins * Math.PI * 2 + delta;
+
+            // 動畫時間（毫秒）
+            const duration = 4200 + Math.random() * 2200; // 約 4.2~6.4 秒
+            const start = performance.now();
+            const startAngle = currentAngle;
+
+            document.getElementById("result").textContent = "";
+
+            function anim(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = easeOutCubic(t);
+                currentAngle = startAngle + (finalAngle - startAngle) * eased;
+                drawWheel();
+
+                if (t < 1) {
+                    requestAnimationFrame(anim);
+                } else {
+                    // 保證最後精準停在終點
+                    currentAngle = finalAngle;
+                    drawWheel();
+
+                    spinning = false;
+                    document.getElementById("result").textContent = "恭喜中獎：" + winner.name;
+                }
+            }
+
+            requestAnimationFrame(anim);
+        }
+
+        // 按鈕事件
+        document.getElementById("drawButton").addEventListener("click", spinToWinner);
+
+        // 初次繪製
+        drawWheel();
+    </script>
+
+</body>
+</html>
